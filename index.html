@@ -25,12 +25,12 @@
   .filter-group label { font-size: 12px; color: #888; white-space: nowrap; font-weight: 500; }
   .filter-group select { font-size: 12px; height: 32px; padding: 0 8px; border: 1px solid #e0e0de; border-radius: 6px; background: #fafaf9; color: #1a1a1a; cursor: pointer; font-family: inherit; outline: none; }
   .filter-group select:focus { border-color: #ff0000; }
-  .view-range { display: flex; align-items: center; gap: 6px; }
+  .view-range { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .view-range label { font-size: 12px; color: #888; font-weight: 500; white-space: nowrap; }
-  .view-range input { width: 90px; height: 28px; font-size: 12px; padding: 0 8px; border: 1px solid #e0e0de; border-radius: 6px; background: #fafaf9; color: #1a1a1a; font-family: inherit; outline: none; }
+  .view-range input { width: 100px; height: 32px; font-size: 12px; padding: 0 8px; border: 1px solid #e0e0de; border-radius: 6px; background: #fafaf9; color: #1a1a1a; font-family: inherit; outline: none; }
   .view-range input:focus { border-color: #ff0000; }
   .view-range span { font-size: 12px; color: #aaa; }
-  .unit-select { font-size: 12px; height: 28px; padding: 0 6px; border: 1px solid #e0e0de; border-radius: 6px; background: #fafaf9; color: #1a1a1a; cursor: pointer; font-family: inherit; outline: none; }
+  .unit-select { font-size: 12px; height: 32px; padding: 0 6px; border: 1px solid #e0e0de; border-radius: 6px; background: #fafaf9; color: #1a1a1a; cursor: pointer; font-family: inherit; outline: none; }
   .toggle-row { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; padding-top: 10px; border-top: 1px solid #f0f0ee; }
   .toggle-item { display: flex; align-items: center; gap: 8px; }
   .toggle-item label { font-size: 12px; color: #555; cursor: pointer; font-weight: 500; }
@@ -44,7 +44,7 @@
   .loading { display: flex; align-items: center; gap: 10px; padding: 2rem; justify-content: center; color: #888; font-size: 14px; }
   .spinner { width: 20px; height: 20px; border: 2.5px solid #e0e0de; border-top-color: #ff0000; border-radius: 50%; animation: spin 0.7s linear infinite; flex-shrink: 0; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  .error { background: #fff5f5; border: 1px solid #fecaca; border-radius: 8px; padding: 12px 16px; font-size: 13px; color: #dc2626; }
+  .error { background: #fff5f5; border: 1px solid #fecaca; border-radius: 8px; padding: 12px 16px; font-size: 13px; color: #dc2626; line-height: 1.6; }
   .result-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; font-size: 13px; color: #888; flex-wrap: wrap; gap: 6px; }
   .result-meta strong { color: #1a1a1a; }
   .badges { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -86,7 +86,7 @@
     .container { padding: 1rem; }
     .cards { grid-template-columns: 1fr; }
     header { padding: 0 1rem; }
-    .view-range input { width: 70px; }
+    .view-range input { width: 80px; }
   }
 </style>
 </head>
@@ -124,6 +124,7 @@
         <label>길이</label>
         <select id="fDur">
           <option value="any" selected>전체</option>
+          <option value="short">단편 (4분↓)</option>
           <option value="medium">중편 (4-20분)</option>
           <option value="long">장편 (20분↑)</option>
         </select>
@@ -136,18 +137,23 @@
           <option value="50">50개</option>
         </select>
       </div>
+    </div>
+
+    <!-- 조회수 범위: 기본단위 '회' -->
+    <div class="filters" style="margin-bottom:0">
       <div class="view-range">
-        <label>조회수</label>
+        <label>조회수 범위</label>
         <input type="number" id="viewMin" placeholder="최소" min="0" />
         <span>~</span>
-        <input type="number" id="viewMax" placeholder="최대" min="0" />
+        <input type="number" id="viewMax" placeholder="최대 (비워두면 무제한)" min="0" style="width:160px" />
         <select class="unit-select" id="viewUnit">
-          <option value="1">회</option>
-          <option value="10000" selected>만</option>
+          <option value="1" selected>회</option>
+          <option value="10000">만</option>
           <option value="100000000">억</option>
         </select>
       </div>
     </div>
+
     <div class="toggle-row">
       <div class="toggle-item">
         <label class="toggle"><input type="checkbox" id="tNoShorts" checked><span class="toggle-slider"></span></label>
@@ -210,27 +216,22 @@ function fmtDate(iso) {
 }
 
 function durationToSec(dur) {
-  if (!dur || dur === 'PT0S') return 9999; // duration 없으면 쇼츠 아닌 것으로 간주
+  if (!dur || dur === 'PT0S') return 99999;
   const m = dur.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
-  if (!m) return 9999;
-  return (parseInt(m[1] || 0) * 3600) + (parseInt(m[2] || 0) * 60) + parseInt(m[3] || 0);
+  if (!m) return 99999;
+  return (parseInt(m[1]||0)*3600) + (parseInt(m[2]||0)*60) + parseInt(m[3]||0);
 }
 
 function hasKorean(text) {
   return /[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]/.test(text);
 }
 
-// Apps Script 응답을 안정적으로 파싱 (JSON / JSONP 모두 처리)
 function parseResponse(text) {
   const t = text.trim();
-  // 순수 JSON 배열 또는 객체
-  if (t.startsWith('[') || t.startsWith('{')) {
-    return JSON.parse(t);
-  }
-  // JSONP: callback([...]) 또는 callback({...})
+  if (t.startsWith('[') || t.startsWith('{')) return JSON.parse(t);
   const m = t.match(/^[^([]*(\[[\s\S]*\]|\{[\s\S]*\})\s*\)?\s*;?\s*$/);
   if (m) return JSON.parse(m[1]);
-  throw new Error('알 수 없는 응답 형식');
+  throw new Error('알 수 없는 응답 형식. Apps Script 재배포가 필요할 수 있습니다.');
 }
 
 function openModal(videoId, title, channel) {
@@ -252,22 +253,25 @@ async function doSearch() {
   const q = document.getElementById('q').value.trim();
   if (!q) { alert('검색어를 입력해주세요'); return; }
 
-  const order  = document.getElementById('fOrder').value;
-  const dur    = document.getElementById('fDur').value;
-  const maxR   = document.getElementById('fMax').value;
-  const period = document.getElementById('fPeriod').value;
+  const order    = document.getElementById('fOrder').value;
+  const dur      = document.getElementById('fDur').value;
+  const maxR     = document.getElementById('fMax').value;
+  const period   = document.getElementById('fPeriod').value;
   const publishedAfter = getPeriodDate(period);
   const noShorts = document.getElementById('tNoShorts').checked;
   const koOnly   = document.getElementById('tKoOnly').checked;
 
-  const unit    = parseInt(document.getElementById('viewUnit').value);
+  // 조회수 범위 — 단위 곱하기
+  const unit     = parseInt(document.getElementById('viewUnit').value) || 1;
   const viewMinV = document.getElementById('viewMin').value;
   const viewMaxV = document.getElementById('viewMax').value;
-  const viewMin  = viewMinV !== '' ? parseInt(viewMinV) * unit : 0;
-  const viewMax  = viewMaxV !== '' ? parseInt(viewMaxV) * unit : Infinity;
+  const viewMin  = viewMinV !== '' ? Math.floor(parseFloat(viewMinV) * unit) : 0;
+  const viewMax  = viewMaxV !== '' ? Math.floor(parseFloat(viewMaxV) * unit) : Infinity;
 
+  // 쇼츠 제거 ON + 길이 전체 → API에 medium으로 요청해 쇼츠 최소화
+  // 단, 사용자가 short를 직접 선택한 경우엔 그대로 유지
   const apiDur   = (noShorts && dur === 'any') ? 'medium' : dur;
-  const apiOrder = (order === 'subscriberCount') ? 'viewCount' : order;
+  const apiOrder = order === 'subscriberCount' ? 'viewCount' : order;
 
   document.getElementById('status').innerHTML = '<div class="loading"><div class="spinner"></div><span>YouTube에서 검색 중...</span></div>';
   document.getElementById('cards').innerHTML = '';
@@ -278,22 +282,25 @@ async function doSearch() {
     let url = `${PROXY}?q=${encodeURIComponent(q)}&order=${apiOrder}&maxResults=${maxR}&videoDuration=${apiDur}&koOnly=${koOnly}`;
     if (publishedAfter) url += `&publishedAfter=${encodeURIComponent(publishedAfter)}`;
 
-    // no-cors 없이, redirect 자동 추적
     const res  = await fetch(url, { redirect: 'follow' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const text = await res.text();
     const data = parseResponse(text);
 
     if (!Array.isArray(data)) {
-      document.getElementById('status').innerHTML = `<div class="error">API 오류: ${data.error || '알 수 없는 오류'}</div>`;
+      document.getElementById('status').innerHTML = `<div class="error">API 오류: ${data.error || JSON.stringify(data)}</div>`;
       document.getElementById('empty').style.display = 'block';
       return;
     }
 
-    // ── 클라이언트 필터 ──
+    // ── 클라이언트 필터 ──────────────────────────
     let filtered = data.filter(v => {
+      // 1) 쇼츠 제거: 60초 이하
       if (noShorts && durationToSec(v.duration) <= 60) return false;
-      if (v.viewCount < viewMin) return false;
-      if (v.viewCount > viewMax) return false;
+      // 2) 조회수 범위
+      if (viewMin > 0 && v.viewCount < viewMin) return false;
+      if (viewMax < Infinity && v.viewCount > viewMax) return false;
+      // 3) 한국어: 언어코드 or 제목 한글
       if (koOnly) {
         const lang = (v.language || '').toLowerCase();
         if (lang && lang !== 'ko' && lang !== 'ko-kr') return false;
@@ -301,6 +308,7 @@ async function doSearch() {
       }
       return true;
     });
+    // ─────────────────────────────────────────────
 
     if (order === 'subscriberCount') filtered.sort((a,b) => b.subscriberCount - a.subscriberCount);
 
@@ -308,7 +316,7 @@ async function doSearch() {
 
     if (!filtered.length) {
       document.getElementById('empty').style.display = 'block';
-      document.getElementById('empty').innerHTML = '<div class="icon">🔍</div><p>조건에 맞는 영상이 없습니다. 필터를 조정해보세요.</p>';
+      document.getElementById('empty').innerHTML = '<div class="icon">🔍</div><p>조건에 맞는 영상이 없습니다.<br>필터를 조정하거나 결과 수를 늘려보세요.</p>';
       return;
     }
 
@@ -318,7 +326,7 @@ async function doSearch() {
       `<span class="badge">${orderLabel}</span>`,
       noShorts ? '<span class="badge gray">쇼츠 제외</span>' : '',
       koOnly   ? '<span class="badge gray">🇰🇷 한국어</span>' : '',
-      (viewMinV || viewMaxV) ? `<span class="badge gray">조회수 ${viewMinV||0}${unitLabel}~${viewMaxV||'∞'}${unitLabel}</span>` : ''
+      (viewMinV || viewMaxV) ? `<span class="badge gray">조회수 ${viewMinV ? viewMinV+unitLabel : '0'} ~ ${viewMaxV ? viewMaxV+unitLabel : '무제한'}</span>` : ''
     ].filter(Boolean).join('');
 
     const meta = document.getElementById('meta');
@@ -354,7 +362,10 @@ async function doSearch() {
     });
 
   } catch(e) {
-    document.getElementById('status').innerHTML = `<div class="error">연결 오류: ${e.message}</div>`;
+    document.getElementById('status').innerHTML = `<div class="error">
+      연결 오류: ${e.message}<br>
+      <small style="color:#999;margin-top:4px;display:block">• 인터넷 연결 확인<br>• Apps Script URL이 올바른지 확인<br>• 잠시 후 다시 시도해보세요</small>
+    </div>`;
     document.getElementById('empty').style.display = 'block';
   }
 }
