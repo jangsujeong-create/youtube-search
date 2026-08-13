@@ -6,100 +6,53 @@
 <title>YouTube 고조회수 영상 검색</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans KR', sans-serif;
-    background: #f5f5f3; color: #1a1a1a; min-height: 100vh;
-  }
-  header {
-    background: #fff; border-bottom: 1px solid #e8e8e6;
-    padding: 0 2rem; height: 56px;
-    display: flex; align-items: center;
-    position: sticky; top: 0; z-index: 100;
-  }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans KR', sans-serif; background: #f5f5f3; color: #1a1a1a; min-height: 100vh; }
+  header { background: #fff; border-bottom: 1px solid #e8e8e6; padding: 0 2rem; height: 56px; display: flex; align-items: center; position: sticky; top: 0; z-index: 100; }
   .logo { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: #1a1a1a; }
   .yt-icon { width: 28px; height: 20px; background: #ff0000; border-radius: 5px; display: flex; align-items: center; justify-content: center; }
   .yt-icon::after { content: ''; border-left: 9px solid #fff; border-top: 5px solid transparent; border-bottom: 5px solid transparent; margin-left: 2px; }
-
   .container { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem; }
-
   .search-section { background: #fff; border-radius: 12px; padding: 1.5rem; border: 1px solid #e8e8e6; margin-bottom: 1.25rem; }
   .search-row { display: flex; gap: 8px; margin-bottom: 1rem; }
-  .search-row input {
-    flex: 1; height: 44px; font-size: 15px; padding: 0 16px;
-    border: 1.5px solid #e0e0de; border-radius: 8px;
-    background: #fafaf9; color: #1a1a1a; outline: none;
-    transition: border-color 0.15s; font-family: inherit;
-  }
+  .search-row input { flex: 1; height: 44px; font-size: 15px; padding: 0 16px; border: 1.5px solid #e0e0de; border-radius: 8px; background: #fafaf9; color: #1a1a1a; outline: none; transition: border-color 0.15s; font-family: inherit; }
   .search-row input:focus { border-color: #ff0000; background: #fff; }
   .search-row input::placeholder { color: #aaa; }
-  .search-btn {
-    height: 44px; padding: 0 24px; font-size: 14px; font-weight: 600;
-    border: none; border-radius: 8px; background: #ff0000; color: #fff;
-    cursor: pointer; white-space: nowrap; font-family: inherit;
-    transition: background 0.15s, transform 0.1s;
-  }
+  .search-btn { height: 44px; padding: 0 24px; font-size: 14px; font-weight: 600; border: none; border-radius: 8px; background: #ff0000; color: #fff; cursor: pointer; white-space: nowrap; font-family: inherit; transition: background 0.15s, transform 0.1s; }
   .search-btn:hover { background: #cc0000; }
   .search-btn:active { transform: scale(0.97); }
-
   .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 1rem; }
   .filter-group { display: flex; align-items: center; gap: 6px; }
   .filter-group label { font-size: 12px; color: #888; white-space: nowrap; font-weight: 500; }
-  .filter-group select {
-    font-size: 12px; height: 32px; padding: 0 8px;
-    border: 1px solid #e0e0de; border-radius: 6px;
-    background: #fafaf9; color: #1a1a1a;
-    cursor: pointer; font-family: inherit; outline: none;
-  }
+  .filter-group select { font-size: 12px; height: 32px; padding: 0 8px; border: 1px solid #e0e0de; border-radius: 6px; background: #fafaf9; color: #1a1a1a; cursor: pointer; font-family: inherit; outline: none; }
   .filter-group select:focus { border-color: #ff0000; }
-
-  /* 토글 스위치 */
+  .view-range { display: flex; align-items: center; gap: 6px; }
+  .view-range label { font-size: 12px; color: #888; font-weight: 500; white-space: nowrap; }
+  .view-range input { width: 90px; height: 28px; font-size: 12px; padding: 0 8px; border: 1px solid #e0e0de; border-radius: 6px; background: #fafaf9; color: #1a1a1a; font-family: inherit; outline: none; }
+  .view-range input:focus { border-color: #ff0000; }
+  .view-range span { font-size: 12px; color: #aaa; }
+  .unit-select { font-size: 12px; height: 28px; padding: 0 6px; border: 1px solid #e0e0de; border-radius: 6px; background: #fafaf9; color: #1a1a1a; cursor: pointer; font-family: inherit; outline: none; }
   .toggle-row { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; padding-top: 10px; border-top: 1px solid #f0f0ee; }
-  .toggle-item { display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+  .toggle-item { display: flex; align-items: center; gap: 8px; }
   .toggle-item label { font-size: 12px; color: #555; cursor: pointer; font-weight: 500; }
   .toggle { position: relative; width: 36px; height: 20px; }
   .toggle input { opacity: 0; width: 0; height: 0; }
-  .toggle-slider {
-    position: absolute; inset: 0;
-    background: #ddd; border-radius: 20px;
-    transition: background 0.2s;
-  }
-  .toggle-slider::before {
-    content: ''; position: absolute;
-    width: 14px; height: 14px; border-radius: 50%;
-    background: #fff; top: 3px; left: 3px;
-    transition: transform 0.2s;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
-  }
+  .toggle-slider { position: absolute; inset: 0; background: #ddd; border-radius: 20px; transition: background 0.2s; cursor: pointer; }
+  .toggle-slider::before { content: ''; position: absolute; width: 14px; height: 14px; border-radius: 50%; background: #fff; top: 3px; left: 3px; transition: transform 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
   .toggle input:checked + .toggle-slider { background: #ff0000; }
   .toggle input:checked + .toggle-slider::before { transform: translateX(16px); }
-
-  /* 조회수 범위 */
-  .view-range { display: flex; align-items: center; gap: 6px; }
-  .view-range label { font-size: 12px; color: #888; font-weight: 500; white-space: nowrap; }
-  .view-range input {
-    width: 90px; height: 28px; font-size: 12px; padding: 0 8px;
-    border: 1px solid #e0e0de; border-radius: 6px;
-    background: #fafaf9; color: #1a1a1a; font-family: inherit; outline: none;
-  }
-  .view-range input:focus { border-color: #ff0000; }
-  .view-range span { font-size: 12px; color: #aaa; }
-
   .status-area { margin-bottom: 1rem; }
   .loading { display: flex; align-items: center; gap: 10px; padding: 2rem; justify-content: center; color: #888; font-size: 14px; }
   .spinner { width: 20px; height: 20px; border: 2.5px solid #e0e0de; border-top-color: #ff0000; border-radius: 50%; animation: spin 0.7s linear infinite; flex-shrink: 0; }
   @keyframes spin { to { transform: rotate(360deg); } }
   .error { background: #fff5f5; border: 1px solid #fecaca; border-radius: 8px; padding: 12px 16px; font-size: 13px; color: #dc2626; }
-
   .result-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; font-size: 13px; color: #888; flex-wrap: wrap; gap: 6px; }
   .result-meta strong { color: #1a1a1a; }
   .badges { display: flex; gap: 6px; flex-wrap: wrap; }
   .badge { font-size: 11px; padding: 3px 10px; border-radius: 20px; background: #fff0f0; color: #cc0000; font-weight: 500; }
   .badge.gray { background: #f0f0ee; color: #666; }
-
   .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; }
   .card { background: #fff; border: 1px solid #e8e8e6; border-radius: 10px; overflow: hidden; transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s; }
   .card:hover { border-color: #ccc; transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
-
   .thumb-wrap { position: relative; width: 100%; aspect-ratio: 16/9; background: #f0f0ee; overflow: hidden; cursor: pointer; }
   .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .thumb-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0); display: flex; align-items: center; justify-content: center; transition: background 0.2s; }
@@ -109,7 +62,6 @@
   .thumb-wrap:hover .play-icon { opacity: 1; transform: scale(1); }
   .rank-badge { position: absolute; top: 8px; left: 8px; background: #cc0000; color: #fff; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 4px; }
   .view-badge { position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.75); color: #fff; font-size: 11px; font-weight: 500; padding: 3px 8px; border-radius: 4px; }
-
   .card-body { padding: 12px 14px; }
   .card-title { font-size: 13px; font-weight: 600; color: #1a1a1a; line-height: 1.45; margin-bottom: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
   .card-title:hover { color: #cc0000; }
@@ -118,13 +70,9 @@
   .card-channel:hover { color: #cc0000; text-decoration: underline; }
   .card-date { font-size: 11px; color: #bbb; white-space: nowrap; }
   .card-stats { display: flex; gap: 10px; font-size: 11px; color: #999; flex-wrap: wrap; }
-  .card-stats span { display: flex; align-items: center; gap: 3px; }
-
   .empty-state { text-align: center; padding: 4rem 1rem; color: #bbb; }
   .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
   .empty-state p { font-size: 14px; }
-
-  /* 모달 */
   .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 1000; align-items: center; justify-content: center; padding: 1rem; }
   .modal-bg.open { display: flex; }
   .modal { background: #000; border-radius: 12px; overflow: hidden; width: 100%; max-width: 800px; position: relative; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
@@ -134,7 +82,6 @@
   .modal-info { background: #111; padding: 12px 16px; }
   .modal-title { font-size: 14px; font-weight: 600; color: #fff; margin-bottom: 4px; }
   .modal-channel { font-size: 12px; color: #aaa; }
-
   @media (max-width: 600px) {
     .container { padding: 1rem; }
     .cards { grid-template-columns: 1fr; }
@@ -144,12 +91,8 @@
 </style>
 </head>
 <body>
-
 <header>
-  <div class="logo">
-    <div class="yt-icon"></div>
-    YouTube 고조회수 검색
-  </div>
+  <div class="logo"><div class="yt-icon"></div> YouTube 고조회수 검색</div>
 </header>
 
 <div class="container">
@@ -158,7 +101,6 @@
       <input type="text" id="q" placeholder="검색어 입력 (예: 모도리 도마, 부동산 투자, 파이썬 강좌)" />
       <button class="search-btn" onclick="doSearch()">검색</button>
     </div>
-
     <div class="filters">
       <div class="filter-group">
         <label>기간</label>
@@ -182,7 +124,6 @@
         <label>길이</label>
         <select id="fDur">
           <option value="any" selected>전체</option>
-          <option value="short">단편 (4분↓)</option>
           <option value="medium">중편 (4-20분)</option>
           <option value="long">장편 (20분↑)</option>
         </select>
@@ -195,32 +136,26 @@
           <option value="50">50개</option>
         </select>
       </div>
-
-      <!-- 조회수 범위 -->
       <div class="view-range">
         <label>조회수</label>
         <input type="number" id="viewMin" placeholder="최소" min="0" />
         <span>~</span>
         <input type="number" id="viewMax" placeholder="최대" min="0" />
-        <span style="font-size:11px;color:#aaa">만</span>
+        <select class="unit-select" id="viewUnit">
+          <option value="1">회</option>
+          <option value="10000" selected>만</option>
+          <option value="100000000">억</option>
+        </select>
       </div>
     </div>
-
-    <!-- 토글 옵션 -->
     <div class="toggle-row">
       <div class="toggle-item">
-        <label class="toggle">
-          <input type="checkbox" id="tNoShorts">
-          <span class="toggle-slider"></span>
-        </label>
-        <label for="tNoShorts">쇼츠 제거</label>
+        <label class="toggle"><input type="checkbox" id="tNoShorts" checked><span class="toggle-slider"></span></label>
+        <label for="tNoShorts">쇼츠 제거 (60초↓ 제외)</label>
       </div>
       <div class="toggle-item">
-        <label class="toggle">
-          <input type="checkbox" id="tKoOnly" checked>
-          <span class="toggle-slider"></span>
-        </label>
-        <label for="tKoOnly">한국 영상만</label>
+        <label class="toggle"><input type="checkbox" id="tKoOnly" checked><span class="toggle-slider"></span></label>
+        <label for="tKoOnly">한국어 영상만</label>
       </div>
     </div>
   </div>
@@ -234,9 +169,8 @@
   </div>
 </div>
 
-<!-- 팝업 모달 -->
 <div class="modal-bg" id="modalBg" onclick="closeModal(event)">
-  <div class="modal" id="modal">
+  <div class="modal">
     <button class="modal-close" onclick="closeModalDirect()">✕</button>
     <iframe id="modalIframe" src="" allowfullscreen allow="autoplay; encrypted-media"></iframe>
     <div class="modal-info">
@@ -275,12 +209,28 @@ function fmtDate(iso) {
   return Math.floor(diff / 86400 / 365) + '년 전';
 }
 
-// ISO 8601 duration → 초 변환
 function durationToSec(dur) {
-  if (!dur) return 0;
+  if (!dur || dur === 'PT0S') return 9999; // duration 없으면 쇼츠 아닌 것으로 간주
   const m = dur.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
-  if (!m) return 0;
+  if (!m) return 9999;
   return (parseInt(m[1] || 0) * 3600) + (parseInt(m[2] || 0) * 60) + parseInt(m[3] || 0);
+}
+
+function hasKorean(text) {
+  return /[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]/.test(text);
+}
+
+// Apps Script 응답을 안정적으로 파싱 (JSON / JSONP 모두 처리)
+function parseResponse(text) {
+  const t = text.trim();
+  // 순수 JSON 배열 또는 객체
+  if (t.startsWith('[') || t.startsWith('{')) {
+    return JSON.parse(t);
+  }
+  // JSONP: callback([...]) 또는 callback({...})
+  const m = t.match(/^[^([]*(\[[\s\S]*\]|\{[\s\S]*\})\s*\)?\s*;?\s*$/);
+  if (m) return JSON.parse(m[1]);
+  throw new Error('알 수 없는 응답 형식');
 }
 
 function openModal(videoId, title, channel) {
@@ -290,37 +240,33 @@ function openModal(videoId, title, channel) {
   document.getElementById('modalBg').classList.add('open');
   document.body.style.overflow = 'hidden';
 }
-
-function closeModal(e) {
-  if (e.target === document.getElementById('modalBg')) closeModalDirect();
-}
-
+function closeModal(e) { if (e.target === document.getElementById('modalBg')) closeModalDirect(); }
 function closeModalDirect() {
   document.getElementById('modalBg').classList.remove('open');
   document.getElementById('modalIframe').src = '';
   document.body.style.overflow = '';
 }
-
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModalDirect(); });
 
 async function doSearch() {
   const q = document.getElementById('q').value.trim();
   if (!q) { alert('검색어를 입력해주세요'); return; }
 
-  const order = document.getElementById('fOrder').value;
-  const dur = document.getElementById('fDur').value;
-  const maxR = document.getElementById('fMax').value;
+  const order  = document.getElementById('fOrder').value;
+  const dur    = document.getElementById('fDur').value;
+  const maxR   = document.getElementById('fMax').value;
   const period = document.getElementById('fPeriod').value;
   const publishedAfter = getPeriodDate(period);
   const noShorts = document.getElementById('tNoShorts').checked;
-  const koOnly = document.getElementById('tKoOnly').checked;
-  const viewMinRaw = document.getElementById('viewMin').value;
-  const viewMaxRaw = document.getElementById('viewMax').value;
-  const viewMin = viewMinRaw ? parseInt(viewMinRaw) * 10000 : 0;
-  const viewMax = viewMaxRaw ? parseInt(viewMaxRaw) * 10000 : Infinity;
+  const koOnly   = document.getElementById('tKoOnly').checked;
 
-  // 쇼츠 제거 시 API 길이 파라미터 조정
-  const apiDur = noShorts && dur === 'any' ? 'medium' : dur;
+  const unit    = parseInt(document.getElementById('viewUnit').value);
+  const viewMinV = document.getElementById('viewMin').value;
+  const viewMaxV = document.getElementById('viewMax').value;
+  const viewMin  = viewMinV !== '' ? parseInt(viewMinV) * unit : 0;
+  const viewMax  = viewMaxV !== '' ? parseInt(viewMaxV) * unit : Infinity;
+
+  const apiDur   = (noShorts && dur === 'any') ? 'medium' : dur;
   const apiOrder = (order === 'subscriberCount') ? 'viewCount' : order;
 
   document.getElementById('status').innerHTML = '<div class="loading"><div class="spinner"></div><span>YouTube에서 검색 중...</span></div>';
@@ -332,39 +278,31 @@ async function doSearch() {
     let url = `${PROXY}?q=${encodeURIComponent(q)}&order=${apiOrder}&maxResults=${maxR}&videoDuration=${apiDur}&koOnly=${koOnly}`;
     if (publishedAfter) url += `&publishedAfter=${encodeURIComponent(publishedAfter)}`;
 
-    const res = await fetch(url);
+    // no-cors 없이, redirect 자동 추적
+    const res  = await fetch(url, { redirect: 'follow' });
     const text = await res.text();
-
-    let data;
-    const trimmed = text.trim();
-    if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
-      data = JSON.parse(trimmed);
-    } else {
-      const match = trimmed.match(/^[^(]*\(([\s\S]*)\)\s*;?\s*$/);
-      if (match) data = JSON.parse(match[1]);
-      else throw new Error('응답 형식 오류');
-    }
+    const data = parseResponse(text);
 
     if (!Array.isArray(data)) {
-      document.getElementById('status').innerHTML = `<div class="error">오류: ${data.error || '알 수 없는 오류'}</div>`;
+      document.getElementById('status').innerHTML = `<div class="error">API 오류: ${data.error || '알 수 없는 오류'}</div>`;
       document.getElementById('empty').style.display = 'block';
       return;
     }
 
-    // 클라이언트 필터링
+    // ── 클라이언트 필터 ──
     let filtered = data.filter(v => {
-      // 쇼츠 제거: 60초 이하 제거
       if (noShorts && durationToSec(v.duration) <= 60) return false;
-      // 조회수 범위
       if (v.viewCount < viewMin) return false;
       if (v.viewCount > viewMax) return false;
+      if (koOnly) {
+        const lang = (v.language || '').toLowerCase();
+        if (lang && lang !== 'ko' && lang !== 'ko-kr') return false;
+        if (!lang && !hasKorean(v.title)) return false;
+      }
       return true;
     });
 
-    // 구독자순 정렬
-    if (order === 'subscriberCount') {
-      filtered.sort((a, b) => b.subscriberCount - a.subscriberCount);
-    }
+    if (order === 'subscriberCount') filtered.sort((a,b) => b.subscriberCount - a.subscriberCount);
 
     document.getElementById('status').innerHTML = '';
 
@@ -374,34 +312,34 @@ async function doSearch() {
       return;
     }
 
-    const orderLabel = { viewCount: '조회수순', subscriberCount: '구독자순', relevance: '관련도순', date: '최신순' }[order] || order;
-    const meta = document.getElementById('meta');
-    meta.style.display = 'flex';
-
-    const activeBadges = [
+    const orderLabel = { viewCount:'조회수순', subscriberCount:'구독자순', relevance:'관련도순', date:'최신순' }[order] || order;
+    const unitLabel  = { '1':'회', '10000':'만', '100000000':'억' }[String(unit)] || '';
+    const badges = [
       `<span class="badge">${orderLabel}</span>`,
       noShorts ? '<span class="badge gray">쇼츠 제외</span>' : '',
-      koOnly ? '<span class="badge gray">🇰🇷 한국 영상</span>' : '',
-      (viewMinRaw || viewMaxRaw) ? `<span class="badge gray">조회수 ${viewMinRaw||0}만~${viewMaxRaw||'∞'}만</span>` : ''
+      koOnly   ? '<span class="badge gray">🇰🇷 한국어</span>' : '',
+      (viewMinV || viewMaxV) ? `<span class="badge gray">조회수 ${viewMinV||0}${unitLabel}~${viewMaxV||'∞'}${unitLabel}</span>` : ''
     ].filter(Boolean).join('');
 
-    meta.innerHTML = `<span><strong>${filtered.length}개</strong> 영상 · "${q}"</span><div class="badges">${activeBadges}</div>`;
+    const meta = document.getElementById('meta');
+    meta.style.display = 'flex';
+    meta.innerHTML = `<span><strong>${filtered.length}개</strong> 영상 · "${q}"</span><div class="badges">${badges}</div>`;
 
     const area = document.getElementById('cards');
     filtered.forEach((v, i) => {
       const card = document.createElement('div');
       card.className = 'card';
-      const safeTitle = v.title.replace(/`/g, "'").replace(/\\/g, '\\\\');
-      const safeCh = v.channel.replace(/'/g, "\\'").replace(/\\/g, '\\\\');
+      const st = v.title.replace(/`/g,"'").replace(/\\/g,'\\\\');
+      const sc = v.channel.replace(/'/g,"\\'").replace(/\\/g,'\\\\');
       card.innerHTML = `
-        <div class="thumb-wrap" onclick="openModal('${v.id}', \`${safeTitle}\`, '${safeCh}')">
-          <img src="${v.thumb}" alt="" loading="lazy" />
+        <div class="thumb-wrap" onclick="openModal('${v.id}',\`${st}\`,'${sc}')">
+          <img src="${v.thumb}" alt="" loading="lazy"/>
           <div class="thumb-overlay"><div class="play-icon"></div></div>
-          ${i < 3 ? `<span class="rank-badge">#${i + 1}</span>` : ''}
+          ${i < 3 ? `<span class="rank-badge">#${i+1}</span>` : ''}
           <span class="view-badge">▶ ${fmtNum(v.viewCount)}</span>
         </div>
         <div class="card-body">
-          <div class="card-title" onclick="openModal('${v.id}', \`${safeTitle}\`, '${safeCh}')">${v.title}</div>
+          <div class="card-title" onclick="openModal('${v.id}',\`${st}\`,'${sc}')">${v.title}</div>
           <div class="card-meta">
             <a class="card-channel" href="https://www.youtube.com/channel/${v.channelId}" target="_blank" rel="noopener">${v.channel}</a>
             <span class="card-date">${fmtDate(v.publishedAt)}</span>
@@ -415,15 +353,13 @@ async function doSearch() {
       area.appendChild(card);
     });
 
-  } catch (e) {
+  } catch(e) {
     document.getElementById('status').innerHTML = `<div class="error">연결 오류: ${e.message}</div>`;
     document.getElementById('empty').style.display = 'block';
   }
 }
 
-document.getElementById('q').addEventListener('keydown', e => {
-  if (e.key === 'Enter') doSearch();
-});
+document.getElementById('q').addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
 </script>
 </body>
 </html>
